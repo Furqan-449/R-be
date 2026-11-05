@@ -1,7 +1,39 @@
 version: '3.8'
+
 services:
+  database:
+    image: mysql:8.0
+    container_name: mysql-db
+    env_file:
+      - ./.env
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - dokploy-network
+    restart: unless-stopped
+
   server:
     build: .
     container_name: server
+    env_file:
+      - ./.env
     ports:
       - "5001:5001"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - dokploy-network
+    restart: unless-stopped
+
+volumes:
+  db_data:
+
+networks:
+  dokploy-network:
+    external: true
