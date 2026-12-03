@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false   # Argo CD must never delete the database storage
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain   # keep the data even if the PVC is deleted
+  hostPath:
+    path: /data/mysql              # on the node's disk: fine for a single-node cluster
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false   # Argo CD must never delete the database storage
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Mi

@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: server
+  namespace: argocd          # Application objects always live in Argo CD's namespace
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Furqan-449/R-be.git
+    targetRevision: main     # branch to follow
+    path: k8s                # only the files in this folder get deployed (secret.yaml is NOT in it)
+  destination:
+    server: https://kubernetes.default.svc   # this same cluster (minikube)
+    namespace: default       # same namespace as the client, so nginx can reach http://server:5001
+  syncPolicy:
+    automated:
+      prune: true            # file deleted from Git -> resource deleted from cluster (except the DB storage, see k8s/mysql-pv.yaml)
+      selfHeal: true         # manual kubectl changes -> put back to what Git says
