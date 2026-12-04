@@ -12,4 +12,4 @@ EXPOSE 5001
 
 # ENTRYPOINT ["npm","run"]
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]
